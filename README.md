@@ -210,31 +210,55 @@ Articulated robots (manipulators, legged locomotors) are Hamiltonian systems wit
 ## Quick start
 
 ```bash
-pip install -r requirements.txt
-python verify_canonical.py
+cd sympflow
+pip install -e .
+pytest
 ```
 
 ```python
-from hamiltonian_flow import CanonicalFlowMap
+from sympflow.core.hamiltonian_flow import CanonicalFlowMap
+from sympflow.integrators.yoshida import step_yoshida_4th
 import torch
 
 model = CanonicalFlowMap(n_dof=7, depth=6)
 q = torch.randn(32, 7)
 p = torch.randn(32, 7)
 
-q_new, p_new = model(q, p)                     # forward canonical map
-q_rec, p_rec = model.inverse(q_new, p_new)      # exact inverse
+# Forward pass
+q_new, p_new = model(q, p)
+
+# Higher-order integration (e.g. 4th-order Yoshida)
+def force(q): return q  # simple harmonic oscillator example
+def velocity(p): return p
+q_step, p_step = step_yoshida_4th(q, p, force, velocity, dt=0.01)
 ```
 
 ---
 
 ## Files
 
-| File | Description |
-|------|-------------|
-| `hamiltonian_flow.py` | `GeneratingFunction`, `CouplingTransform`, `CanonicalFlowMap` |
-| `verify_canonical.py` | Three-test verification protocol |
-| `requirements.txt` | `torch>=2.0` |
+```
+sympflow/
+├── sympflow/
+│   ├── core/
+│   │   ├── hamiltonian_flow.py      # CanonicalFlowMap
+│   │   ├── generating_function.py   # GeneratingFunction (MLP)
+│   │   └── coupling.py              # CouplingTransform (shear)
+│   ├── integrators/
+│   │   ├── leapfrog.py              # 2nd order
+│   │   ├── strang.py                # 2nd order splitting
+│   │   └── yoshida.py               # 4th order composition
+│   ├── verify/
+│   │   └── canonical.py             # modular verification script
+│   ├── utils/
+│   │   ├── metrics.py               # symplectic error, drift
+│   │   └── viz.py                   # plotting hooks
+│   └── adapters/
+│       └── gromacs.py               # CG bridge placeholder
+├── tests/                           # unit tests
+├── benchmarks/                      # Alanine Dipeptide
+└── pyproject.toml
+```
 
 ---
 
