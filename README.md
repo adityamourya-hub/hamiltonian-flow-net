@@ -4,6 +4,34 @@ A neural network architecture whose forward map is, by construction, a canonical
 
 This document explains why such a thing is necessary, what the mathematics behind it are, and how this implementation works.
 
+
+## Demo: the guarantees, measured
+
+![Area preservation](docs/demo/liouville.gif)
+
+A disk of phase-space points goes through a `CanonicalFlowMap` (left) and through an ordinary
+residual MLP of similar size (right), four times over. The canonical map bends the disk but keeps
+its area at 1.130972 (π·0.6² to within the 10⁻⁶ polygon error). The unconstrained MLP shrinks it
+by 44%. Nothing is trained: the property holds for any weights, so the demo just picks random
+ones that visibly bend the disk.
+
+![Structure checks](docs/demo/structure_checks.png)
+
+From the same run (`demo/liouville_demo.py`, 2026-12-12, CPU):
+**(2)** max |JᵀΩJ − Ω| for a 7-DOF, depth-6 map at 200 random points is ≤ 3×10⁻¹³ in float64
+(≤ 2×10⁻⁴ in float32), i.e. machine precision. **(3)** On a pendulum over 100k steps, explicit
+Euler gains 121 units of energy while the repo's `step_leapfrog` and `step_yoshida_4th` stay
+within 5×10⁻⁴ and 5×10⁻⁷.
+
+<details><summary>pytest, the built-in <code>run_verification()</code> and the demo's console output</summary>
+
+![Run log](docs/demo/run_log.png)
+
+</details>
+
+Reproduce with `pip install torch matplotlib pillow && python3 demo/liouville_demo.py`.
+Not shown, because they are still stubs in the code: `utils/viz.py` and `benchmarks/alanine_dipeptide.py`.
+
 ---
 
 ## 1. Why this exists — first principles
