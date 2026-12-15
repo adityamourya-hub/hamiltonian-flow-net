@@ -1,5 +1,10 @@
 # HamiltonianFlowNet
 
+<!-- portfolio-context -->
+**Research track — Dynamics.** Structure-preserving learning and numerical integration for physical system models. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 A neural network architecture whose forward map is, by construction, a canonical transformation on phase space. Every layer preserves the symplectic 2-form exactly — not approximately, not up to a penalty term, but as a consequence of the linear algebra of Hessian matrices. The result is a learned dynamical system that obeys Liouville's theorem at machine precision.
 
 This document explains why such a thing is necessary, what the mathematics behind it are, and how this implementation works.
